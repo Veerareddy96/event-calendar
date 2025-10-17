@@ -1,0 +1,66 @@
+import React, { useState } from "react";
+
+const events = [
+  { date: "2025-10-05", title: "Team Meeting", description: "Project discussion" },
+  { date: "2025-10-10", title: "Workshop", description: "React fundamentals" },
+  { date: "2025-10-15", title: "Client Call", description: "Product demo" },
+];
+
+export default function EventCalendar() {
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const handleDateClick = (day) => {
+    const selected = ${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")};
+    setSelectedDate(selected);
+  };
+
+  const filteredEvents = events.filter((event) => event.date === selectedDate);
+
+  return (
+    <div className="p-4">
+      <h2 className="text-xl font-semibold mb-3">
+        Calendar - {today.toLocaleString("default", { month: "long" })} {year}
+      </h2>
+
+      <div className="grid grid-cols-7 gap-2 mb-6">
+        {[...Array(daysInMonth)].map((_, i) => {
+          const day = i + 1;
+          const dateStr = ${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")};
+          const isSelected = selectedDate === dateStr;
+          return (
+            <button
+              key={day}
+              onClick={() => handleDateClick(day)}
+              className={`p-2 rounded-full ${
+                isSelected ? "bg-blue-500 text-white" : "bg-gray-200 hover:bg-gray-300"
+              }`}
+            >
+              {day}
+            </button>
+          );
+        })}
+      </div>
+
+      {selectedDate && (
+        <div>
+          <h3 className="text-lg font-bold mb-2">Events on {selectedDate}</h3>
+          {filteredEvents.length > 0 ? (
+            filteredEvents.map((e, idx) => (
+              <div key={idx} className="border p-3 rounded mb-2 bg-gray-50">
+                <h4 className="font-semibold">{e.title}</h4>
+                <p>{e.description}</p>
+              </div>
+            ))
+          ) : (
+            <p>No events for this date.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
